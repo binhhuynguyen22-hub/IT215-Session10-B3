@@ -55,6 +55,24 @@ def failed_response(status_code, message: str, data: Any = None, errors: Any = N
             "path": path
         }
     )
+@app.exception_handler(HTTPException)
+def http_exception_handler(request: Request, exc: HTTPException):
+    return failed_response(
+        status_code= exc.status_code,
+        message= "Failed",
+        data= None,
+        errors= exc.detail,
+        path= request.url.path
+    )
+@app.exception_handler(Exception)
+def exception_handler(request: Request, exc:Exception):
+    return failed_response(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        message="Failed",
+        data= None,
+        errors= str(exc),
+        path=request.url.path
+    )
 @app.post("/inventories")
 def create_inventory(request: Request,new_inven: CreateInventory,db: Session = Depends(get_db)):
     new_inven = create_inventory_services(
